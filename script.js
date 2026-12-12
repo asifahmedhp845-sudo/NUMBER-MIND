@@ -8,30 +8,28 @@
   'use strict';
 
   /* ---------- 1. CENTRALIZED LEVEL CONFIGURATION ---------- */
-
-const LEVELS = Object.freeze([
-  { level: 1,  max: 10,     attempts: 5 },
-  { level: 2,  max: 25,     attempts: 7 },
-  { level: 3,  max: 50,     attempts: 9 },
-  { level: 4,  max: 75,     attempts: 9 },
-  { level: 5,  max: 100,    attempts: 7 },
-  { level: 6,  max: 150,    attempts: 7 },
-  { level: 7,  max: 200,    attempts: 7 },
-  { level: 8,  max: 300,    attempts: 8 },
-  { level: 9,  max: 500,    attempts: 8 },
-  { level: 10, max: 750,    attempts: 8 },
-  { level: 11, max: 1000,   attempts: 9 },
-  { level: 12, max: 1500,   attempts: 9 },
-  { level: 13, max: 2000,   attempts: 9 },
-  { level: 14, max: 3000,   attempts: 10 },
-  { level: 15, max: 5000,   attempts: 10 },
-  { level: 16, max: 7500,   attempts: 10 },
-  { level: 17, max: 10000,  attempts: 11 },
-  { level: 18, max: 25000,  attempts: 11 },
-  { level: 19, max: 50000,  attempts: 12 },
-  { level: 20, max: 100000, attempts: 12 }
-].map(Object.freeze));
-
+  const LEVELS = Object.freeze([
+    { level: 1,  max: 10,     attempts: 5, clues: 1 },
+    { level: 2,  max: 25,     attempts: 7, clues: 1 },
+    { level: 3,  max: 50,     attempts: 9, clues: 1 },
+    { level: 4,  max: 75,     attempts: 9, clues: 2 },
+    { level: 5,  max: 100,    attempts: 7 },
+    { level: 6,  max: 150,    attempts: 7 },
+    { level: 7,  max: 200,    attempts: 7 },
+    { level: 8,  max: 300,    attempts: 8 },
+    { level: 9,  max: 500,    attempts: 8 },
+    { level: 10, max: 750,    attempts: 8 },
+    { level: 11, max: 1000,   attempts: 9 },
+    { level: 12, max: 1500,   attempts: 9 },
+    { level: 13, max: 2000,   attempts: 9 },
+    { level: 14, max: 3000,   attempts: 10 },
+    { level: 15, max: 5000,   attempts: 10 },
+    { level: 16, max: 7500,   attempts: 10 },
+    { level: 17, max: 10000,  attempts: 11 },
+    { level: 18, max: 25000,  attempts: 11 },
+    { level: 19, max: 50000,  attempts: 12 },
+    { level: 20, max: 100000, attempts: 12 }
+  ].map(Object.freeze));
 
   const MIN_NUMBER = 1;
   const SCORE_PER_LEVEL = 100;
@@ -108,6 +106,10 @@ const LEVELS = Object.freeze([
     feedback: $('feedback'),
     feedbackIcon: $('feedback-icon'),
     feedbackText: $('feedback-text'),
+    clueSection: $('clue-section'),
+    clueButton: $('clue-btn'),
+    clueCounter: $('clues-left'),
+    clueResult: $('clue-result'),
     form: $('guess-form'),
     input: $('guess-input'),
     submit: $('guess-submit'),
@@ -381,6 +383,60 @@ const LEVELS = Object.freeze([
     ui.input.removeAttribute('aria-invalid');
   }
 
+   /* ---------- CLUE SYSTEM ---------- */
+  function updateClueUI() {
+    if (!game) return;
+
+    const totalClues = getLevel(game.level).clues || 0;
+    const cluesLeft = Math.max(0, totalClues - game.cluesUsed);
+
+    ui.clueSection.hidden = totalClues === 0;
+    ui.clueCounter.textContent = String(cluesLeft);
+    ui.clueButton.disabled = cluesLeft <= 0 || game.status !== 'playing';
+  }
+
+  function revealClue() {
+    if (!game || game.status !== 'playing') return;
+
+    const totalClues = getLevel(game.level).clues || 0;
+    if (game.cluesUsed >= totalClues) return;
+
+    const clueNumber = game.cluesUsed + 1;
+    let message = '';
+
+    if (clueNumber === 1) {
+      message = game.secret % 2 === 0
+        ? 'The secret number is EVEN.'
+        : 'The secret number is ODD.';
+    } else {
+      let minPossible = MIN_NUMBER;
+      let maxPossible = getLevel(game.level).max;
+
+      game.guesses.forEach(function (guess) {
+        if (guess.result === 'higher') {
+          minPossible = Math.max(minPossible, guess.value + 1);
+        } else if (guess.result === 'lower') {
+          maxPossible = Math.min(maxPossible, guess.value - 1);
+        }
+      });
+
+      const midpoint = Math.floor((minPossible + maxPossible) / 2);
+
+      if (game.secret <= midpoint) {
+        message = 'The secret number is between ' +
+          fmt(minPossible) + ' and ' + fmt(midpoint) + '.';
+      } else {
+        message = 'The secret number is between ' +
+          fmt(midpoint + 1) + ' and ' + fmt(maxPossible) + '.';
+      }
+    }
+
+    game.cluesUsed += 1;
+    ui.clueResult.textContent = message;
+    ui.clueResult.hidden = false;
+    updateClueUI();
+  }
+
   /* ---------- 8. GAME ENGINE ---------- */
   function startLevel(n) {
     if (!isUnlocked(n)) {
@@ -393,6 +449,7 @@ const LEVELS = Object.freeze([
       secret: randomSecret(cfg.max),
       attemptsLeft: cfg.attempts,
       guesses: [],
+      cluesUsed: 0,
       status: 'playing',
       locked: false
     };
@@ -411,6 +468,9 @@ const LEVELS = Object.freeze([
     setFeedback('neutral', '?', 'I\u2019m thinking of a number between 1 and ' + fmt(cfg.max) + '. Make your first guess.');
     renderAttempts();
     renderHistory();
+    ui.clueResult.textContent = '';
+    ui.clueResult.hidden = true;
+    updateClueUI();
     showView('game');
     ui.input.focus();
   }
@@ -496,6 +556,7 @@ const LEVELS = Object.freeze([
     }
 
     setFormEnabled(false);
+    updateClueUI();
     setFeedback('win', '\u2713', 'Correct! You found it.');
     ui.winNumber.textContent = fmt(g.secret);
     ui.winAttempts.textContent = String(g.guesses.length);
@@ -518,6 +579,7 @@ const LEVELS = Object.freeze([
     saveStats();
 
     setFormEnabled(false);
+    updateClueUI();
     setFeedback('lose', '\u00D7', 'Out of attempts.');
     ui.loseNumber.textContent = fmt(g.secret); // revealed only after the game ends
     ui.resultWin.hidden = true;
@@ -532,7 +594,8 @@ const LEVELS = Object.freeze([
     else startLevel(playableLevel());
   }
 
-  /* ---------- 9. NAVIGATION AND DIALOGS ---------- */
+
+   /* ---------- 9. NAVIGATION AND DIALOGS ---------- */
   function showView(name) {
     Object.keys(ui.views).forEach(function (key) { ui.views[key].hidden = key !== name; });
     ui.navButtons.forEach(function (btn) {
@@ -610,6 +673,7 @@ const LEVELS = Object.freeze([
       submitGuess();
     });
 
+    ui.clueButton.addEventListener('click', revealClue);
     ui.input.addEventListener('input', clearError);
     ui.input.addEventListener('keydown', function (e) {
       if (['e', 'E', '+', '-', '.', ','].indexOf(e.key) !== -1) e.preventDefault();
