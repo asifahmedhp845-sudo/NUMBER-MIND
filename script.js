@@ -9,26 +9,26 @@
 
   /* ---------- 1. CENTRALIZED LEVEL CONFIGURATION ---------- */
   const LEVELS = Object.freeze([
-    { level: 1,  max: 10,     attempts: 5, clues: 1 },
-    { level: 2,  max: 25,     attempts: 7, clues: 1 },
-    { level: 3,  max: 50,     attempts: 9, clues: 1 },
-    { level: 4,  max: 75,     attempts: 9, clues: 2 },
-    { level: 5,  max: 100,    attempts: 7 },
-    { level: 6,  max: 150,    attempts: 7 },
-    { level: 7,  max: 200,    attempts: 7 },
-    { level: 8,  max: 300,    attempts: 8 },
-    { level: 9,  max: 500,    attempts: 8 },
-    { level: 10, max: 750,    attempts: 8 },
-    { level: 11, max: 1000,   attempts: 9 },
-    { level: 12, max: 1500,   attempts: 9 },
-    { level: 13, max: 2000,   attempts: 9 },
-    { level: 14, max: 3000,   attempts: 10 },
-    { level: 15, max: 5000,   attempts: 10 },
-    { level: 16, max: 7500,   attempts: 10 },
-    { level: 17, max: 10000,  attempts: 11 },
-    { level: 18, max: 25000,  attempts: 11 },
-    { level: 19, max: 50000,  attempts: 12 },
-    { level: 20, max: 100000, attempts: 12 }
+    { level: 1,  max: 10,     attempts:  5, clues: 1 },
+    { level: 2,  max: 25,     attempts:  7, clues: 1 },
+    { level: 3,  max: 50,     attempts:  7, clues: 2 },
+    { level: 4,  max: 75,     attempts:  8, clues: 2 },
+    { level: 5,  max: 100,    attempts:  8, clues: 2 },
+    { level: 6,  max: 150,    attempts:  9, clues: 3 },
+    { level: 7,  max: 200,    attempts:  9, clues: 3  },
+    { level: 8,  max: 300,    attempts: 10, clues: 3  },
+    { level: 9,  max: 500,    attempts: 10, clues: 4  },
+    { level: 10, max: 750,    attempts: 11, clues: 4  },
+    { level: 11, max: 1000,   attempts: 11, clues: 4  },
+    { level: 12, max: 1500,   attempts: 12, clues: 5  },
+    { level: 13, max: 2000,   attempts: 12, clues: 5  },
+    { level: 14, max: 3000,   attempts: 13, clues: 5  },
+    { level: 15, max: 5000,   attempts: 13, clues: 6  },
+    { level: 16, max: 7500,   attempts: 14, clues: 6  },
+    { level: 17, max: 10000,  attempts: 14, clues: 6  },
+    { level: 18, max: 25000,  attempts: 15, clues: 7  },
+    { level: 19, max: 50000,  attempts: 15, clues: 7  },
+    { level: 20, max: 100000, attempts: 15, clues: 7  }
   ].map(Object.freeze));
 
   const MIN_NUMBER = 1;
