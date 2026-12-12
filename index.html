@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NUMBER MIND is a 20-level number guessing adventure. Crack each secret number, unlock harder ranges, and build your score.">
+  <meta name="theme-color" content="#0a1128">
+  <title>NUMBER MIND | Level-Based Number Guessing Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="bg-glow bg-glow-blue" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-violet" aria-hidden="true"></div>
+
+  <!-- 1. HEADER / NAVIGATION -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#" id="brand-link" aria-label="NUMBER MIND home">
+        <span class="brand-mark" aria-hidden="true">#</span>
+        <span class="brand-text">NUMBER<span class="brand-accent">MIND</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button type="button" class="nav-btn is-active" id="nav-levels" data-view="levels" aria-current="page">Levels</button>
+        <button type="button" class="nav-btn" id="nav-game" data-view="game">Play</button>
+        <button type="button" class="nav-btn" id="nav-settings" data-view="settings">Settings</button>
+      </nav>
+      <div class="header-score" aria-live="polite">
+        <span class="header-score-label">Score</span>
+        <strong class="header-score-value" id="header-score">0</strong>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+
+    <!-- ============ VIEW: LEVEL SELECTION ============ -->
+    <section class="view" id="view-levels" aria-labelledby="levels-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="levels-title">Crack the number. Climb all 20 levels.</h1>
+          <p class="hero-text">Each level hides a secret number in a wider range with limited attempts. Win to unlock the next one.</p>
+          <button type="button" class="btn btn-primary btn-lg" id="continue-btn">Continue playing</button>
+        </div>
+
+        <!-- 3. PLAYER PROGRESS OVERVIEW -->
+        <div class="glass-card progress-card" id="progress-overview">
+          <div class="progress-head">
+            <h2 class="card-title">Your progress</h2>
+            <span class="progress-count"><strong id="progress-completed">0</strong> / <span id="progress-total">20</span> levels</span>
+          </div>
+          <div class="progress-bar" role="progressbar" id="progress-bar" aria-label="Levels completed" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p class="progress-note" id="progress-note">Level 1 is ready. Good luck.</p>
+        </div>
+      </div>
+
+      <!-- 4. TOTAL SCORE AND STATISTICS -->
+      <section class="stats" aria-labelledby="stats-title">
+        <h2 class="section-title" id="stats-title">Statistics</h2>
+        <div class="stats-grid" id="stats-grid">
+          <div class="glass-card stat-card stat-featured">
+            <span class="stat-label">Total score</span>
+            <strong class="stat-value" id="stat-total-score">0</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Best score</span>
+            <strong class="stat-value" id="stat-best-score">0</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Games played</span>
+            <strong class="stat-value" id="stat-games-played">0</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Levels completed</span>
+            <strong class="stat-value" id="stat-levels-completed">0</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Wins</span>
+            <strong class="stat-value" id="stat-wins">0</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Losses</span>
+            <strong class="stat-value" id="stat-losses">0</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Win rate</span>
+            <strong class="stat-value" id="stat-win-rate">0%</strong>
+          </div>
+          <div class="glass-card stat-card">
+            <span class="stat-label">Highest unlocked</span>
+            <strong class="stat-value" id="stat-highest-unlocked">1</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. LEVEL SELECTION GRID (filled by script.js) -->
+      <section class="levels" aria-labelledby="levels-grid-title">
+        <div class="section-head">
+          <h2 class="section-title" id="levels-grid-title">Choose a level</h2>
+          <ul class="legend" aria-label="Level status legend">
+            <li><span class="legend-dot legend-completed"></span>Completed</li>
+            <li><span class="legend-dot legend-active"></span>Active</li>
+            <li><span class="legend-dot legend-locked"></span>Locked</li>
+          </ul>
+        </div>
+        <ol class="level-grid" id="level-grid" aria-label="Levels 1 to 20"></ol>
+      </section>
+    </section>
+
+    <!-- ============ VIEW: ACTIVE GAME ============ -->
+    <section class="view" id="view-game" aria-labelledby="game-title" hidden>
+      <button type="button" class="btn btn-ghost back-btn" id="back-to-levels">&larr; All levels</button>
+
+      <article class="glass-card game-card" id="game-card">
+        <header class="game-head">
+          <div class="game-level">
+            <span class="game-eyebrow">Current level</span>
+            <h2 class="game-title" id="game-title">Level <span id="game-level-number">1</span></h2>
+          </div>
+          <div class="game-range" id="game-range-box">
+            <span class="game-eyebrow">Number range</span>
+            <strong class="range-value" id="game-range">1 &ndash; 10</strong>
+          </div>
+        </header>
+
+        <!-- 11. ATTEMPTS INDICATOR -->
+        <div class="attempts" id="attempts-box">
+          <div class="attempts-head">
+            <span>Attempts remaining</span>
+            <strong id="attempts-text"><span id="attempts-left">5</span> / <span id="attempts-max">5</span></strong>
+          </div>
+          <div class="attempt-pips" id="attempt-pips" role="img" aria-label="Attempts remaining"></div>
+        </div>
+
+        <!-- 10. HIGHER / LOWER FEEDBACK -->
+        <div class="feedback feedback-neutral" id="feedback" role="status" aria-live="polite" aria-atomic="true">
+          <span class="feedback-icon" id="feedback-icon" aria-hidden="true">?</span>
+          <p class="feedback-text" id="feedback-text">I&rsquo;m thinking of a number. Make your first guess.</p>
+        </div>
+
+        <!-- 9. GUESS INPUT -->
+        <form class="guess-form" id="guess-form" novalidate autocomplete="off">
+          <label class="guess-label" for="guess-input">Your guess</label>
+          <div class="guess-row">
+            <input class="guess-input" id="guess-input" name="guess" type="number" inputmode="numeric" step="1" min="1" max="10" placeholder="Enter a number" aria-describedby="guess-error guess-hint" required>
+            <button type="submit" class="btn btn-primary" id="guess-submit">Submit guess</button>
+          </div>
+          <p class="guess-hint" id="guess-hint">Enter a whole number between <span id="hint-min">1</span> and <span id="hint-max">10</span>.</p>
+          <p class="guess-error" id="guess-error" role="alert" hidden></p>
+        </form>
+
+        <!-- 12. GUESS HISTORY -->
+        <section class="history" aria-labelledby="history-title">
+          <h3 class="card-title" id="history-title">Guess history</h3>
+          <p class="history-empty" id="history-empty">No guesses yet.</p>
+          <ol class="history-list" id="history-list" aria-label="Your guesses in this round"></ol>
+        </section>
+
+        <!-- 13. VICTORY STATE -->
+        <div class="result result-win" id="result-win" role="alertdialog" aria-labelledby="win-title" aria-describedby="win-text" hidden>
+          <div class="result-badge" aria-hidden="true">&#10003;</div>
+          <h3 class="result-title" id="win-title">Level complete</h3>
+          <p class="result-text" id="win-text">You found <strong id="win-number">0</strong> in <strong id="win-attempts">0</strong> attempts.</p>
+          <dl class="result-stats">
+            <div><dt>Score earned</dt><dd id="win-score">0</dd></div>
+            <div><dt>Total score</dt><dd id="win-total">0</dd></div>
+          </dl>
+          <p class="result-note" id="win-unlock-note" hidden></p>
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="next-level-btn">Next level</button>
+            <button type="button" class="btn btn-secondary" id="replay-win-btn">Play again</button>
+            <button type="button" class="btn btn-ghost" id="win-levels-btn">All levels</button>
+          </div>
+        </div>
+
+        <!-- 13. GAME-OVER STATE -->
+        <div class="result result-lose" id="result-lose" role="alertdialog" aria-labelledby="lose-title" aria-describedby="lose-text" hidden>
+          <div class="result-badge" aria-hidden="true">&times;</div>
+          <h3 class="result-title" id="lose-title">Game over</h3>
+          <p class="result-text" id="lose-text">You ran out of attempts. The secret number was <strong id="lose-number">0</strong>.</p>
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="retry-btn">Retry level</button>
+            <button type="button" class="btn btn-ghost" id="lose-levels-btn">All levels</button>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ VIEW: SETTINGS / RESET ============ -->
+    <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+      <h2 class="section-title" id="settings-title">Settings</h2>
+      <div class="settings-grid">
+        <div class="glass-card settings-card">
+          <h3 class="card-title">Reset level progress</h3>
+          <p>Locks all levels except Level 1 and clears completed levels. Your statistics and scores stay as they are.</p>
+          <button type="button" class="btn btn-danger" id="reset-progress-btn">Reset progress</button>
+        </div>
+        <div class="glass-card settings-card">
+          <h3 class="card-title">Reset statistics</h3>
+          <p>Clears score, wins, losses and games played. Your unlocked levels stay as they are.</p>
+          <button type="button" class="btn btn-danger" id="reset-stats-btn">Reset statistics</button>
+        </div>
+      </div>
+      <p class="settings-note" id="storage-warning" role="status" hidden>Browser storage is unavailable, so progress will not be saved after you close this page.</p>
+    </section>
+  </main>
+
+  <!-- CONFIRMATION DIALOG -->
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog" class="confirm-form" id="confirm-form">
+      <h2 class="confirm-title" id="confirm-title">Are you sure?</h2>
+      <p class="confirm-text" id="confirm-text">This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-accept">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- TOAST MESSAGES -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 16. FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-brand">NUMBER<span class="brand-accent">MIND</span></p>
+      <p class="footer-text">20 levels. One secret number each. Your progress is saved in this browser.</p>
+      <p class="footer-copy">&copy; <span id="footer-year">2026</span> NUMBER MIND</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
