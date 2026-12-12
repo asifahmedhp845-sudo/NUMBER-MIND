@@ -531,6 +531,78 @@ main {
 .feedback-lose, .feedback-error { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.5); }
 .feedback-lose .feedback-icon, .feedback-error .feedback-icon { background: rgba(248, 113, 113, 0.22); color: var(--red); }
 
+
+/* ---------- CLUE SYSTEM ---------- */
+.clue-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    135deg,
+    rgba(59, 130, 255, 0.10),
+    rgba(139, 92, 246, 0.12)
+  );
+}
+
+.clue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.clue-description {
+  margin-top: var(--space-1);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.clue-counter {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-strong);
+  color: var(--violet-bright);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.clue-btn {
+  align-self: flex-start;
+  min-height: 42px;
+}
+
+.clue-result {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgba(90, 160, 255, 0.35);
+  border-radius: var(--radius-sm);
+  background: rgba(59, 130, 255, 0.10);
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.clue-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+  .clue-section {
+    padding: var(--space-3);
+  }
+
+  .clue-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
 /* Guess form */
 .guess-label { display: block; margin-bottom: var(--space-2); font-weight: 500; }
 .guess-row { display: flex; gap: var(--space-3); }
