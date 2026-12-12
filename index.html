@@ -142,6 +142,37 @@
           <span class="feedback-icon" id="feedback-icon" aria-hidden="true">?</span>
           <p class="feedback-text" id="feedback-text">I&rsquo;m thinking of a number. Make your first guess.</p>
         </div>
+        
+<!-- CLUE SYSTEM -->
+<section class="clue-section" id="clue-section" aria-label="Number clues">
+  <div class="clue-header">
+    <div>
+      <h3 class="card-title">Need a clue?</h3>
+      <p class="clue-description">Use a clue to narrow down the secret number.</p>
+    </div>
+
+    <span class="clue-counter" id="clue-counter">
+      <span id="clues-left">0</span> clues left
+    </span>
+  </div>
+
+  <button
+    type="button"
+    class="btn btn-secondary clue-btn"
+    id="clue-btn"
+    disabled
+  >
+    Reveal a clue
+  </button>
+
+  <div
+    class="clue-result"
+    id="clue-result"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+</section>
 
         <!-- 9. GUESS INPUT -->
         <form class="guess-form" id="guess-form" novalidate autocomplete="off">
